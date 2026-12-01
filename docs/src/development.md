@@ -15,6 +15,7 @@ With direnv, the shell loads when you enter the directory.
 | Command             | What it does                                     |
 | ------------------- | ------------------------------------------------ |
 | `dev new`           | Copies the template of a language.               |
+| `dev run`           | Builds one problem and runs it on stdin.         |
 | `dev check`         | Runs every check: lints, types, tests, spelling. |
 | `dev check-problem` | Runs the same checks for one problem only.       |
 | `dev format`        | Formats the whole repository.                    |

@@ -233,6 +233,26 @@
           text = builtins.readFile ./check.nu;
         };
 
+        runProblem = writeNushellApplication {
+          name = "run-problem";
+          runtimeInputs = [
+            toolchain
+            pkgs.stdenv.cc
+            python
+          ]
+          ++ cppPackages;
+          environment = {
+            GRIND_TEMPLATES = builtins.toJSON templates;
+            # NOTE: the directory the dev shell configures for the editor, so
+            # running a solution keeps what clangd reads up to date
+            GRIND_BUILD = "build";
+            # NOTE: cmake finds doctest through this, which the setup hook of
+            # the dev shell would otherwise do
+            CMAKE_PREFIX_PATH = "${pkgs.doctest}";
+          };
+          text = builtins.readFile ./run.nu;
+        };
+
         external = [
           pkgs.nil
           pkgs.nix
@@ -485,6 +505,11 @@
           new = {
             description = "Copy the template of a language into a new problem, like `dev new rust aoc-2025-day-11`.";
             commands = ''${lib.getExe newProblem} "$@"'';
+          };
+
+          run = {
+            description = "Build one problem and run it on stdin, like `dev run rust aoc-2025-day-11 < input.txt`.";
+            commands = ''${lib.getExe runProblem} "$@"'';
           };
 
           check-problem = {

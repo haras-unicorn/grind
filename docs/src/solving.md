@@ -15,6 +15,20 @@ languages, give the names a suffix, like `leetcode-0001-two-sum-cpp`.
 Then write the solution in the copied file, and the problem statement or a link
 to it in the `README.md` next to it.
 
+## Running one problem
+
+The input comes from stdin and the answer goes to stdout, like on a judge:
+
+```console
+dev run rust aoc-2025-day-11 < input.txt
+dev run python leetcode-0001-two-sum < input.txt
+dev run cpp leetcode-0002-add-two-numbers < input.txt
+```
+
+It builds the debug build, which has the overflow checks of Rust, and runs it
+without Nix. The build output goes to stderr, so `> answer.txt` holds only the
+answer. The C++ build goes into `build`, the directory of the editor.
+
 ## Checking one problem
 
 `dev check` checks the whole repository. To check only the problem you are
