@@ -10,48 +10,45 @@
 
         pyproject = builtins.fromTOML (builtins.readFile (root + "/pyproject.toml"));
 
-        python = final.python3;
+        problems = builtins.attrNames (
+          lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../../python)
+        );
+
+        # NOTE: a solution is one script on the standard library, so there is
+        # nothing to build - the wrapper runs it in isolated mode, so the
+        # environment cannot change what it imports
+        mkProblem =
+          problem:
+          final.stdenvNoCC.mkDerivation {
+            pname = problem;
+            inherit (pyproject.project) version;
+
+            src = lib.fileset.toSource {
+              inherit root;
+              fileset = ../../python + "/${problem}";
+            };
+
+            nativeBuildInputs = [ final.makeWrapper ];
+
+            installPhase = ''
+              runHook preInstall
+
+              mkdir -p "$out/bin" "$out/share"
+              cp -r "src/python/${problem}" "$out/share/${problem}"
+
+              makeWrapper ${lib.getExe final.python3} "$out/bin/${problem}" \
+                --add-flags "-I $out/share/${problem}/main.py"
+
+              runHook postInstall
+            '';
+
+            meta = {
+              inherit (pyproject.project) description;
+              license = lib.licenses.mit;
+              mainProgram = problem;
+            };
+          };
       in
-      {
-        # NOTE: every solution is one script on the standard library, so there
-        # is nothing to build - each gets a wrapper that runs it in isolated
-        # mode, so the environment cannot change what it imports
-        grind-python = final.stdenvNoCC.mkDerivation {
-          pname = "grind-python";
-          inherit (pyproject.project) version;
-
-          src = lib.fileset.toSource {
-            inherit root;
-            fileset = ../../python;
-          };
-
-          nativeBuildInputs = [ final.makeWrapper ];
-
-          installPhase = ''
-            runHook preInstall
-
-            shopt -s nullglob
-            mkdir -p "$out/bin" "$out/share"
-            cp -r src/python "$out/share/grind-python"
-
-            for problem in "$out/share/grind-python"/*/; do
-              problem="''${problem%/}"
-              makeWrapper ${lib.getExe python} "$out/bin/$(basename "$problem")" \
-                --add-flags "-I $problem/main.py"
-            done
-
-            runHook postInstall
-          '';
-
-          passthru = {
-            inherit python;
-          };
-
-          meta = {
-            inherit (pyproject.project) description;
-            license = lib.licenses.mit;
-          };
-        };
-      };
+      lib.genAttrs problems mkProblem;
   };
 }

@@ -28,17 +28,16 @@
 
         selfPackages = pkgs.${selfLib.overlays.namespace};
 
-        # NOTE: the toolchain and vendored crates come from the package so the
+        # NOTE: the toolchain and vendored crates come from the packages so the
         # dev shell and the nix build always agree
-        inherit (selfPackages.grind-rust.passthru) toolchain cargoVendorDir;
+        toolchain = selfPackages.grind-rust-toolchain;
+        cargoVendorDir = selfPackages.grind-rust-vendor;
 
-        # NOTE: the python of the package, so the dev shell and the nix build
-        # always agree - pytest is only needed by the tests
-        python =
-          selfPackages.grind-python.passthru.python.withPackages
-            (pythonPackages: [
-              pythonPackages.pytest
-            ]);
+        # NOTE: the same python3 the packages wrap, so the dev shell and the nix
+        # build always agree - pytest is only needed by the tests
+        python = pkgs.python3.withPackages (pythonPackages: [
+          pythonPackages.pytest
+        ]);
 
         # NOTE: the width and indent of the editorconfig, for the tools that do
         # not read it
@@ -510,7 +509,14 @@
                 run = "nix flake check --show-trace --print-build-logs --max-jobs 1 --keep-going";
               }
               {
-                run = "nix build --show-trace --print-build-logs .#grind-rust .#grind-python .#grind-cpp .#grind-docs";
+                # NOTE: every problem is a package of its own, so this builds
+                # whatever the flake lists and new problems need no change here
+                run = ''
+                  system="$(nix eval --impure --raw --expr builtins.currentSystem)"
+                  nix eval --json ".#packages.$system" --apply builtins.attrNames \
+                    | jq -r '.[] | ".#" + .' \
+                    | xargs nix build --show-trace --print-build-logs --keep-going
+                '';
               }
             ];
           };

@@ -78,23 +78,36 @@
         };
 
         cargoArtifacts = craneLib.buildDepsOnly commonArgs;
+
+        problems = builtins.attrNames (
+          lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../../crates)
+        );
+
+        # NOTE: every problem is built from the same workspace source and
+        # dependency artifacts, so only the crate itself is compiled each time
+        mkProblem =
+          problem:
+          craneLib.buildPackage (
+            commonArgs
+            // {
+              pname = problem;
+              inherit cargoArtifacts;
+              cargoExtraArgs = "--package ${problem}";
+
+              meta = {
+                description = workspaceManifest.workspace.package.description;
+                license = lib.licenses.mit;
+                mainProgram = problem;
+              };
+            }
+          );
       in
       {
-        grind-rust = craneLib.buildPackage (
-          commonArgs
-          // {
-            inherit cargoArtifacts;
-
-            passthru = {
-              inherit toolchain craneLib cargoVendorDir;
-            };
-
-            meta = {
-              description = workspaceManifest.workspace.package.description;
-              license = lib.licenses.mit;
-            };
-          }
-        );
-      };
+        # NOTE: not solutions - the dev shell takes the toolchain and the vendored
+        # crates from here so it and the nix build always agree
+        grind-rust-toolchain = toolchain;
+        grind-rust-vendor = cargoVendorDir;
+      }
+      // lib.genAttrs problems mkProblem;
   };
 }

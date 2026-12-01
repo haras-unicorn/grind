@@ -7,45 +7,52 @@
         lib = final.lib;
 
         root = ../../..;
-      in
-      {
-        grind-cpp = final.stdenv.mkDerivation {
-          name = "grind-cpp";
 
-          src = lib.fileset.toSource {
-            inherit root;
-            fileset = lib.fileset.unions [
-              (root + "/CMakeLists.txt")
-              ../../cpp
+        problems = builtins.attrNames (
+          lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../../cpp)
+        );
+
+        mkProblem =
+          problem:
+          final.stdenv.mkDerivation {
+            name = problem;
+
+            # NOTE: CMake finds the problems by looking at the directories, so
+            # with only this one in the source it builds only this one
+            src = lib.fileset.toSource {
+              inherit root;
+              fileset = lib.fileset.unions [
+                (root + "/CMakeLists.txt")
+                (../../cpp + "/${problem}")
+              ];
+            };
+
+            nativeBuildInputs = [
+              final.cmake
+              final.ninja
             ];
+
+            # NOTE: the tests run in the dev shell checks, against the checkout,
+            # so the package does not need doctest
+            cmakeFlags = [ (lib.cmakeBool "GRIND_TESTS" false) ];
+
+            ninjaFlags = [ problem ];
+
+            installPhase = ''
+              runHook preInstall
+
+              install -Dm755 "${problem}" "$out/bin/${problem}"
+
+              runHook postInstall
+            '';
+
+            meta = {
+              description = "C++ solution to a small coding problem";
+              license = lib.licenses.mit;
+              mainProgram = problem;
+            };
           };
-
-          nativeBuildInputs = [
-            final.cmake
-            final.ninja
-          ];
-
-          # NOTE: the tests run in the dev shell checks, against the checkout,
-          # so the package does not need doctest
-          cmakeFlags = [ (lib.cmakeBool "GRIND_TESTS" false) ];
-
-          # NOTE: with no solutions CMake has no install rules, and then ninja
-          # has no install target, but cmake --install works regardless - and a
-          # package has to have an output
-          installPhase = ''
-            runHook preInstall
-
-            mkdir -p "$out"
-            cmake --install .
-
-            runHook postInstall
-          '';
-
-          meta = {
-            description = "C++ solutions to small coding problems";
-            license = lib.licenses.mit;
-          };
-        };
-      };
+      in
+      lib.genAttrs problems mkProblem;
   };
 }

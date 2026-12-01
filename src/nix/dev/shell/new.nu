@@ -18,8 +18,12 @@ def main [
   let template = $templates | get $language
   let target = $template.target | path join $name
 
-  if ($target | path exists) {
-    error make { msg: $"($target) already exists" }
+  # The nix package of a problem is named after it alone, so the name has to be
+  # free in every language and not only in this one.
+  let taken = $templates | values | each { |other| $other.target | path join $name } | where { |path| $path | path exists }
+
+  if ($taken | is-not-empty) {
+    error make { msg: $"($taken | first) already exists, and a problem name can exist in one language only" }
   }
 
   cp --recursive $template.source $target
