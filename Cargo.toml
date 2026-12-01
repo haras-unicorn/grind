@@ -14,7 +14,6 @@ edition = "2024"
 
 [workspace.dependencies]
 anyhow = "1.0.89"
-thiserror = "2.0.0"
 
 [workspace.lints.rust]
 unsafe_code = "deny"
