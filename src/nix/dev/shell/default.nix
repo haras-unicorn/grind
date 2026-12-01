@@ -36,7 +36,9 @@
         # always agree - pytest is only needed by the tests
         python =
           selfPackages.grind-python.passthru.python.withPackages
-            (pythonPackages: [ pythonPackages.pytest ]);
+            (pythonPackages: [
+              pythonPackages.pytest
+            ]);
 
         # NOTE: the width and indent of the editorconfig, for the tools that do
         # not read it
@@ -266,6 +268,17 @@
 
         env.RUST_BACKTRACE = "full";
 
+        # NOTE: clangd reads the compile commands that cmake writes into build,
+        # so this is what makes the editor work on a fresh machine. It only
+        # warns on failure, because it must not keep the shell from starting
+        shellHook = ''
+          (
+            cd "$(flake-root)"
+            cmake -S . -B build -G Ninja \
+              -DCMAKE_PREFIX_PATH=${pkgs.doctest} > /dev/null
+          ) || echo "warning: could not configure the cmake build" >&2
+        '';
+
         bwrap.files."cspell.yaml".source = cspellConfig;
 
         # NOTE: points cargo at the crates vendored by nix so it works without
@@ -461,11 +474,6 @@
             "<year>" = "2025";
             "<copyright holders>" = "haras-unicorn <licensing@haras-unicorn.net>";
           };
-        };
-
-        codeOfConduct.contributorCovenant = {
-          enable = true;
-          path = "CODE_OF_CONDUCT.md";
         };
 
         cli.commands = {
