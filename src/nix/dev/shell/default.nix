@@ -34,9 +34,9 @@
 
         # NOTE: the python of the package, so the dev shell and the nix build
         # always agree - pytest is only needed by the tests
-        python =
-          selfPackages.grind-python.passthru.python.withPackages
-            (pythonPackages: [ pythonPackages.pytest ]);
+        python = selfPackages.grind-python.passthru.python.withPackages (pythonPackages: [
+          pythonPackages.pytest
+        ]);
 
         # NOTE: the width and indent of the editorconfig, for the tools that do
         # not read it
@@ -472,11 +472,6 @@
             "<year>" = "2025";
             "<copyright holders>" = "haras-unicorn <licensing@haras-unicorn.net>";
           };
-        };
-
-        codeOfConduct.contributorCovenant = {
-          enable = true;
-          path = "CODE_OF_CONDUCT.md";
         };
 
         cli.commands = {
