@@ -5,14 +5,29 @@ Start from the template of the language:
 ```console
 dev new rust aoc-2025-day-11
 dev new python leetcode-0001-two-sum
-dev new cpp leetcode-0001-two-sum
+dev new cpp leetcode-0002-add-two-numbers
 ```
 
-The name is in kebab case. The same problem can be solved in more than one
-language, because every language has its own directory.
+The name is in kebab case. It can exist in one language only, because the Nix
+package of a problem is named after it alone. To solve the same problem in two
+languages, give the names a suffix, like `leetcode-0001-two-sum-cpp`.
 
 Then write the solution in the copied file, and the problem statement or a link
 to it in the `README.md` next to it.
+
+## Running one problem
+
+The input comes from stdin and the answer goes to stdout, like on a judge:
+
+```console
+dev run rust aoc-2025-day-11 < input.txt
+dev run python leetcode-0001-two-sum < input.txt
+dev run cpp leetcode-0002-add-two-numbers < input.txt
+```
+
+It builds the debug build, which has the overflow checks of Rust, and runs it
+without Nix. The build output goes to stderr, so `> answer.txt` holds only the
+answer. The C++ build goes into `build`, the directory of the editor.
 
 ## Checking one problem
 
@@ -22,7 +37,7 @@ working on, name it:
 ```console
 dev check-problem rust aoc-2025-day-11
 dev check-problem python leetcode-0001-two-sum
-dev check-problem cpp leetcode-0001-two-sum
+dev check-problem cpp leetcode-0002-add-two-numbers
 ```
 
 It runs the lint, type, test and spelling steps for that problem: clippy and
@@ -68,7 +83,7 @@ the tests and the `main` together.
 ```console
 cmake -B build -G Ninja
 cmake --build build
-./build/leetcode-0001-two-sum < input.txt
+./build/leetcode-0002-add-two-numbers < input.txt
 ctest --test-dir build
 ```
 

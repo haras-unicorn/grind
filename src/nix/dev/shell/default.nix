@@ -28,17 +28,16 @@
 
         selfPackages = pkgs.${selfLib.overlays.namespace};
 
-        # NOTE: the toolchain and vendored crates come from the package so the
+        # NOTE: the toolchain and vendored crates come from the packages so the
         # dev shell and the nix build always agree
-        inherit (selfPackages.grind-rust.passthru) toolchain cargoVendorDir;
+        toolchain = selfPackages.grind-rust-toolchain;
+        cargoVendorDir = selfPackages.grind-rust-vendor;
 
-        # NOTE: the python of the package, so the dev shell and the nix build
-        # always agree - pytest is only needed by the tests
-        python =
-          selfPackages.grind-python.passthru.python.withPackages
-            (pythonPackages: [
-              pythonPackages.pytest
-            ]);
+        # NOTE: the same python3 the packages wrap, so the dev shell and the nix
+        # build always agree - pytest is only needed by the tests
+        python = pkgs.python3.withPackages (pythonPackages: [
+          pythonPackages.pytest
+        ]);
 
         # NOTE: the width and indent of the editorconfig, for the tools that do
         # not read it
@@ -232,6 +231,26 @@
             CMAKE_PREFIX_PATH = "${pkgs.doctest}";
           };
           text = builtins.readFile ./check.nu;
+        };
+
+        runProblem = writeNushellApplication {
+          name = "run-problem";
+          runtimeInputs = [
+            toolchain
+            pkgs.stdenv.cc
+            python
+          ]
+          ++ cppPackages;
+          environment = {
+            GRIND_TEMPLATES = builtins.toJSON templates;
+            # NOTE: the directory the dev shell configures for the editor, so
+            # running a solution keeps what clangd reads up to date
+            GRIND_BUILD = "build";
+            # NOTE: cmake finds doctest through this, which the setup hook of
+            # the dev shell would otherwise do
+            CMAKE_PREFIX_PATH = "${pkgs.doctest}";
+          };
+          text = builtins.readFile ./run.nu;
         };
 
         external = [
@@ -488,6 +507,11 @@
             commands = ''${lib.getExe newProblem} "$@"'';
           };
 
+          run = {
+            description = "Build one problem and run it on stdin, like `dev run rust aoc-2025-day-11 < input.txt`.";
+            commands = ''${lib.getExe runProblem} "$@"'';
+          };
+
           check-problem = {
             description = "Check only one problem, like `dev check-problem rust aoc-2025-day-11`.";
             commands = ''${lib.getExe checkProblem} "$@"'';
@@ -510,7 +534,14 @@
                 run = "nix flake check --show-trace --print-build-logs --max-jobs 1 --keep-going";
               }
               {
-                run = "nix build --show-trace --print-build-logs .#grind-rust .#grind-python .#grind-cpp .#grind-docs";
+                # NOTE: every problem is a package of its own, so this builds
+                # whatever the flake lists and new problems need no change here
+                run = ''
+                  system="$(nix eval --impure --raw --expr builtins.currentSystem)"
+                  nix eval --json ".#packages.$system" --apply builtins.attrNames \
+                    | jq -r '.[] | ".#" + .' \
+                    | xargs nix build --show-trace --print-build-logs --keep-going
+                '';
               }
             ];
           };

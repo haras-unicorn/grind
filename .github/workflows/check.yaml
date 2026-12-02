@@ -50,8 +50,11 @@
               },
               {
                 "run":
-                  "nix build --show-trace --print-build-logs .#grind-rust
-                  .#grind-python .#grind-cpp .#grind-docs",
+                  "system=\"$(nix eval --impure --raw --expr
+                  builtins.currentSystem)\"\nnix eval --json
+                  \".#packages.$system\" --apply builtins.attrNames \\\n  | jq
+                  -r '.[] | \".#\" + .' \\\n  | xargs nix build --show-trace
+                  --print-build-logs --keep-going\n",
               },
             ],
           "strategy": { "matrix": { "os": ["ubuntu-latest"] } },

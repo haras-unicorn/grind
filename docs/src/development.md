@@ -15,6 +15,7 @@ With direnv, the shell loads when you enter the directory.
 | Command             | What it does                                     |
 | ------------------- | ------------------------------------------------ |
 | `dev new`           | Copies the template of a language.               |
+| `dev run`           | Builds one problem and runs it on stdin.         |
 | `dev check`         | Runs every check: lints, types, tests, spelling. |
 | `dev check-problem` | Runs the same checks for one problem only.       |
 | `dev format`        | Formats the whole repository.                    |
@@ -23,14 +24,20 @@ With direnv, the shell loads when you enter the directory.
 
 ## Packages
 
-Each language builds into one package with a binary per problem: `grind-rust`,
-`grind-python` and `grind-cpp`. The Rust binaries are static and linked with
-musl on Linux.
+Every problem is a package of its own, named after the problem, with one binary
+of the same name. The Rust binaries are static and linked with musl on Linux.
+Because the package has only the name of the problem, a problem name can exist
+in one language only, and `dev new` refuses a name that is already taken.
 
 ```console
-nix build .#grind-rust
-./result/bin/aoc-2024-day-01
+nix build .#aoc-2024-day-01
+./result/bin/aoc-2024-day-01 < input.txt
+nix run .#aoc-2024-day-01 < input.txt
 ```
+
+The packages `grind-rust-toolchain` and `grind-rust-vendor` are not solutions.
+The dev shell takes the Rust toolchain and the vendored crates from them, so it
+and the Nix build agree.
 
 ## Documentation
 

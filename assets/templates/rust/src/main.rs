@@ -16,31 +16,19 @@ fn main() -> anyhow::Result<()> {
   Ok(())
 }
 
-fn solve(input: &str) -> Result<i64, Error> {
+fn solve(input: &str) -> anyhow::Result<i64> {
   input
     .split_whitespace()
     .map(parse_number)
     .try_fold(0_i64, |sum, number| {
-      sum.checked_add(number?).ok_or(Error::Overflow)
+      sum
+        .checked_add(number?)
+        .ok_or_else(|| anyhow::anyhow!("Overflow"))
     })
 }
 
-fn parse_number(word: &str) -> Result<i64, Error> {
-  word.parse().map_err(|source| Error::NotANumber {
-    word: word.to_owned(),
-    source,
-  })
-}
-
-#[derive(Debug, thiserror::Error)]
-enum Error {
-  #[error("{word:?} is not a number")]
-  NotANumber {
-    word: String,
-    source: std::num::ParseIntError,
-  },
-  #[error("the sum does not fit in 64 bits")]
-  Overflow,
+fn parse_number(word: &str) -> anyhow::Result<i64> {
+  Ok(word.parse()?)
 }
 
 #[cfg(test)]
@@ -54,12 +42,12 @@ mod tests {
 
   #[test]
   fn rejects_a_word_that_is_not_a_number() {
-    assert!(matches!(solve("one"), Err(Error::NotANumber { .. })));
+    assert!(solve("one").is_err());
   }
 
   #[test]
   fn reports_an_overflow() {
     let input = format!("{} 1", i64::MAX);
-    assert!(matches!(solve(&input), Err(Error::Overflow)));
+    assert!(solve(&input).is_err());
   }
 }
