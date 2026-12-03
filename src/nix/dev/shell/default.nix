@@ -327,8 +327,6 @@
           '';
         };
 
-        gitleaks.enable = true;
-
         direnv = {
           enable = true;
           extra = "dotenv_if_exists .env";
