@@ -1,12 +1,21 @@
 # Solving a problem
 
-Start from the template of the language:
+Start from a template of the language, which is the language, then the mode of
+the template, then the name:
 
 ```console
-dev new rust aoc-2025-day-11
-dev new python leetcode-0001-two-sum
-dev new cpp leetcode-0002-add-two-numbers
+dev new rust aoc aoc-2025-day-11
+dev new python judge atcoder-abc-001-a
+dev new cpp default interview-lru-cache
 ```
+
+The modes are:
+
+| Mode      | For                         | What it has                                                   |
+| --------- | --------------------------- | ------------------------------------------------------------- |
+| `default` | Any other small problem     | One `solve`, the answer on stdout.                            |
+| `aoc`     | Advent of Code              | `solve1` and `solve2`, both answers on one line.              |
+| `judge`   | Problems on an online judge | One `solve`, the answer and a newline, and nothing but `std`. |
 
 The name is in kebab case. It can exist in one language only, because the Nix
 package of a problem is named after it alone. To solve the same problem in two
@@ -14,6 +23,22 @@ languages, give the names a suffix, like `leetcode-0001-two-sum-cpp`.
 
 Then write the solution in the copied file, and the problem statement or a link
 to it in the `README.md` next to it.
+
+## Online judges
+
+`dev judge` runs [`oj`](https://github.com/online-judge-tools/oj), which
+downloads the sample cases of a problem and runs a solution on them. Put the
+samples in the `test` directory of the problem, which git ignores, and run the
+solution through `dev run`:
+
+```console
+dev judge download --directory src/python/atcoder-abc-001-a/test <url>
+dev judge test --directory src/python/atcoder-abc-001-a/test --command "dev run python atcoder-abc-001-a"
+```
+
+Downloading and testing need no login. `dev judge login <url>` and
+`dev judge submit` do, and `oj` keeps the session in its own directory in your
+home.
 
 ## Running one problem
 

@@ -91,5 +91,6 @@
   "ifndef",
   "rfind",
   "shopt",
-  "nullglob"
+  "nullglob",
+  "atcoder"
 ]

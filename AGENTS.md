@@ -35,9 +35,11 @@ with this scope:
   in the root `pyproject.toml`.
 - `src/cpp/<problem>`: C++ solutions, a `main.cpp` each, built by the root
   `CMakeLists.txt`, which finds every directory by itself.
-- `assets/templates/<language>`: the problem `dev new` copies into the directory
-  of that language. Nothing lints, formats, checks or builds them, and the Cargo
-  workspace excludes the Rust one.
+- `assets/templates/<language>/<mode>`: the problems `dev new` copies into the
+  directory of that language, in the modes `default`, `aoc` and `judge`. The
+  `judge` ones use only the standard library, so a judge can take the file as it
+  is. Nothing lints, formats, checks or builds them, and the Cargo workspace
+  excludes the Rust ones.
 - `src/nix`: flake modules for haraspkgs. `packages/` has one package per
   language and the docs, and `dev/shell/` has the dev shell with its assets.
 - `docs`: the mdbook.
@@ -45,10 +47,10 @@ with this scope:
 ## Development
 
 The dev shell (`nix develop`, or direnv) has every toolchain and the `dev`
-command: `dev check`, `dev format`, `dev new <language> <problem>`,
-`dev check-problem <language> <problem>` and `dev docs`. `nix flake check` runs
-the same checks in the Nix sandbox, which is what the check workflow does, along
-with building the packages.
+command: `dev check`, `dev format`, `dev new <language> <mode> <name>`,
+`dev judge <oj arguments>`, `dev check-problem <language> <problem>` and
+`dev docs`. `nix flake check` runs the same checks in the Nix sandbox, which is
+what the check workflow does, along with building the packages.
 
 Cargo works offline: the shell links `.cargo/config.toml` to the crates vendored
 by Nix from `Cargo.lock`, so a new Rust dependency only works after the human
