@@ -6,6 +6,10 @@
 docs/book
 /build
 
+# Samples downloaded by `dev judge download`, which can always be
+# downloaded again
+/src/*/*/test/
+
 # github/gitignore: Nix.gitignore
 # Ignore build outputs from performing a nix-build or `nix build` command
 result

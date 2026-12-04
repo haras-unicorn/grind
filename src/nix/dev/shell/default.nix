@@ -269,6 +269,7 @@
           pkgs.ruff
           pkgs.basedpyright
           pkgs.clang-tools
+          pkgs.online-judge-tools
         ]
         ++ cppPackages;
       in
@@ -320,6 +321,10 @@
               .env
               docs/book
               /build
+
+              # Samples downloaded by `dev judge download`, which can always be
+              # downloaded again
+              /src/*/*/test/
             '';
           };
           attributes = ''
@@ -500,8 +505,14 @@
             commands = ''nix build ".#grind-docs" --no-link --print-out-paths'';
           };
 
+          judge = {
+            description = "Run oj, the online judge tools, like `dev judge download <url>`.";
+            packages = [ pkgs.online-judge-tools ];
+            commands = ''oj "$@"'';
+          };
+
           new = {
-            description = "Copy the template of a language into a new problem, like `dev new rust aoc-2025-day-11`.";
+            description = "Copy a template of a language into a new problem, like `dev new rust aoc aoc-2025-day-11`.";
             commands = ''${lib.getExe newProblem} "$@"'';
           };
 

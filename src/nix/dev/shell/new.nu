@@ -1,6 +1,7 @@
-# Copies the template of a language into a new problem directory.
+# Copies a template of a language into a new problem directory.
 def main [
   language: string # The language of the solution, like rust, python or cpp.
+  mode: string # The template of the language, like default, aoc or judge.
   name: string # The name of the problem in kebab case, like aoc-2025-day-11.
 ] {
   let templates = $env.GRIND_TEMPLATES | from json
@@ -16,6 +17,14 @@ def main [
   }
 
   let template = $templates | get $language
+  let modes = ls --short-names $template.source | where type == dir | get name
+
+  if $mode not-in $modes {
+    let expected = $modes | str join ", "
+    error make { msg: $"unknown mode ($mode) for ($language), expected one of: ($expected)" }
+  }
+
+  let source = $template.source | path join $mode
   let target = $template.target | path join $name
 
   # The nix package of a problem is named after it alone, so the name has to be
@@ -26,7 +35,7 @@ def main [
     error make { msg: $"($taken | first) already exists, and a problem name can exist in one language only" }
   }
 
-  cp --recursive $template.source $target
+  cp --recursive $source $target
   $"# ($name)\n" | save --force ($target | path join README.md)
 
   if $language == rust {

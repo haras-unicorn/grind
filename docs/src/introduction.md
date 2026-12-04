@@ -16,7 +16,7 @@ tests sit at the bottom of that same file.
 | Python   | `src/python/<name>` | `main.py`     | none     |
 | C++      | `src/cpp/<name>`    | `main.cpp`    | CMake    |
 
-Each language has a template in `assets/templates/<language>`, which `dev new`
-copies to start a new problem. The templates are not part of the code, so the
-linters, formatters and checks leave them alone. See
-[solving a problem](solving.md).
+Each language has the templates `default`, `aoc` and `judge` in
+`assets/templates/<language>/<mode>`, which `dev new` copies to start a new
+problem. The templates are not part of the code, so the linters, formatters and
+checks leave them alone. See [solving a problem](solving.md).
