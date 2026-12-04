@@ -15,7 +15,7 @@ With direnv, the shell loads when you enter the directory.
 | Command             | What it does                                     |
 | ------------------- | ------------------------------------------------ |
 | `dev new`           | Copies a template of a language.                 |
-| `dev judge`         | Runs `oj`, the online judge tools.               |
+| `dev judge`         | Makes and tests online judge problems, or `oj`.  |
 | `dev run`           | Builds one problem and runs it on stdin.         |
 | `dev check`         | Runs every check: lints, types, tests, spelling. |
 | `dev check-problem` | Runs the same checks for one problem only.       |

@@ -85,6 +85,7 @@
   "Wshadow",
   "Wsign",
   "xargs",
+  "yosupo",
   "joltage",
   "dcmake",
   "ifdef",
@@ -93,5 +94,7 @@
   "shopt",
   "nullglob",
   "atcoder",
-  "subterm"
+  "subterm",
+  "corasick",
+  "dgrind"
 ]

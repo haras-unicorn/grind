@@ -80,6 +80,16 @@
           };
         };
 
+        # NOTE: the judges that `dev judge` knows. A problem is at `problem`
+        # followed by its name, with the dashes of the kebab case name replaced
+        # by `separator`, because that is how the judge writes its names
+        judges = {
+          library-checker = {
+            problem = "https://judge.yosupo.jp/problem";
+            separator = "_";
+          };
+        };
+
         newProblem = writeNushellApplication {
           name = "new-problem";
           environment.GRIND_TEMPLATES = builtins.toJSON templates;
@@ -104,6 +114,7 @@
             "Cargo.lock"
             "flake.lock"
             "**/input.txt"
+            "src/*/*/test/**"
             "assets/**"
           ];
           words = builtins.fromJSON (builtins.readFile ./words.json);
@@ -253,6 +264,28 @@
           text = builtins.readFile ./run.nu;
         };
 
+        judgeProblem = writeNushellApplication {
+          name = "judge-problem";
+          runtimeInputs = [
+            pkgs.online-judge-tools
+            # NOTE: oj measures the memory of a solution with it
+            pkgs.time
+            toolchain
+            pkgs.stdenv.cc
+            python
+          ]
+          ++ cppPackages;
+          environment = {
+            GRIND_TEMPLATES = builtins.toJSON templates;
+            GRIND_JUDGES = builtins.toJSON judges;
+            GRIND_NEW = lib.getExe newProblem;
+            # NOTE: its own directory, so the optimized build neither gets
+            # into what clangd reads in build nor into the checks
+            GRIND_JUDGE_BUILD = "build/judge";
+          };
+          text = builtins.readFile ./judge.nu;
+        };
+
         external = [
           pkgs.nil
           pkgs.nix
@@ -319,10 +352,7 @@
               .env
               docs/book
               /build
-
-              # Samples downloaded by `dev judge download`, which can always be
-              # downloaded again
-              /src/*/*/test/
+              /src/*/*/test
             '';
           };
           attributes = ''
@@ -504,9 +534,8 @@
           };
 
           judge = {
-            description = "Run oj, the online judge tools, like `dev judge download <url>`.";
-            packages = [ pkgs.online-judge-tools ];
-            commands = ''oj "$@"'';
+            description = "Make and test problems of online judges, like `dev judge new rust library-checker aho-corasick`, or run oj.";
+            commands = ''${lib.getExe judgeProblem} "$@"'';
           };
 
           new = {

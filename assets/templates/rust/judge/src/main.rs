@@ -9,7 +9,7 @@ use std::io::Read;
   clippy::print_stdout,
   reason = "the answer of the problem goes to stdout"
 )]
-fn main() -> Result<(), Box<dyn Error>> {
+fn main() -> anyhow::Result<()> {
   let mut input = String::new();
   std::io::stdin().read_to_string(&mut input)?;
 
@@ -18,7 +18,7 @@ fn main() -> Result<(), Box<dyn Error>> {
   Ok(())
 }
 
-fn solve(input: &str) -> Result<i64, Box<dyn Error>> {
+fn solve(input: &str) -> anyhow::Result<i64> {
   let mut sum = 0_i64;
   for word in input.split_whitespace() {
     let number: i64 = word.parse()?;

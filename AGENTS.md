@@ -48,9 +48,10 @@ with this scope:
 
 The dev shell (`nix develop`, or direnv) has every toolchain and the `dev`
 command: `dev check`, `dev format`, `dev new <language> <mode> <name>`,
-`dev judge <oj arguments>`, `dev check-problem <language> <problem>` and
-`dev docs`. `nix flake check` runs the same checks in the Nix sandbox, which is
-what the check workflow does, along with building the packages.
+`dev judge new|test <language> <judge> <name>` (anything else goes to `oj`),
+`dev check-problem <language> <problem>` and `dev docs`. `nix flake check` runs
+the same checks in the Nix sandbox, which is what the check workflow does, along
+with building the packages.
 
 Cargo works offline: the shell links `.cargo/config.toml` to the crates vendored
 by Nix from `Cargo.lock`, so a new Rust dependency only works after the human
