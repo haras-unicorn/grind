@@ -35,6 +35,8 @@ ignore = [
   # expected values, the way pytest wants them
   "S101",
   "PLR2004",
+  # missing copyright notice
+  "CPY001",
 ]
 
 [tool.basedpyright]

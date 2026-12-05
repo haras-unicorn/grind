@@ -286,8 +286,6 @@
         ]
         ++ external;
 
-        env.RUST_BACKTRACE = "full";
-
         # NOTE: clangd reads the compile commands that cmake writes into build,
         # so this is what makes the editor work on a fresh machine. It only
         # warns on failure, because it must not keep the shell from starting
