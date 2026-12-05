@@ -25,18 +25,18 @@ def main [
     "cpp" => { check-cpp $name }
   }
 
-  run "cspell" ["lint" $problem "--no-progress"]
+  run-program "cspell" ["lint" $problem "--no-progress"]
 }
 
 def check-rust [name: string] {
-  run "cargo" ["clippy" "--package" $name "--all-targets" "--" "-D" "warnings"]
-  run "cargo" ["test" "--package" $name]
+  run-program "cargo" ["clippy" "--package" $name "--all-targets" "--" "-D" "warnings"]
+  run-program "cargo" ["test" "--package" $name]
 }
 
 def check-python [problem: string] {
-  run "ruff" ["check" $problem]
-  run "basedpyright" [$problem]
-  run "python" ["-m" "pytest" $problem]
+  run-program "ruff" ["check" $problem]
+  run-program "basedpyright" [$problem]
+  run-program "python" ["-m" "pytest" $problem]
 }
 
 # Builds in its own directory, so the warnings as errors do not stick to the
@@ -44,13 +44,13 @@ def check-python [problem: string] {
 def check-cpp [name: string] {
   let build = $env.GRIND_CHECK_BUILD
 
-  run "cmake" ["-S" "." "-B" $build "-G" "Ninja" "-DCMAKE_COMPILE_WARNING_AS_ERROR=ON"]
-  run "cmake" ["--build" $build "--target" $name $"($name)-test"]
-  run "ctest" ["--test-dir" $build "-R" $"^($name)$" "--output-on-failure"]
+  run-program "cmake" ["-S" "." "-B" $build "-G" "Ninja" "-DCMAKE_COMPILE_WARNING_AS_ERROR=ON"]
+  run-program "cmake" ["--build" $build "--target" $name $"($name)-test"]
+  run-program "ctest" ["--test-dir" $build "-R" $"^($name)$" "--output-on-failure"]
 }
 
 # An external command does not stop the script when it fails, so this does.
-def run [program: string, arguments: list<string>] {
+def run-program [program: string, arguments: list<string>] {
   print $"==> ($program) ($arguments | str join ' ')"
 
   ^$program ...$arguments
