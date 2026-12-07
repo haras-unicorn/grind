@@ -17,23 +17,12 @@ fn main() -> anyhow::Result<()> {
   Ok(())
 }
 
-fn solve1(input: &str) -> anyhow::Result<i64> {
-  input
-    .split_whitespace()
-    .map(parse_number)
-    .try_fold(0_i64, |sum, number| {
-      sum
-        .checked_add(number?)
-        .ok_or_else(|| anyhow::anyhow!("Overflow"))
-    })
+fn solve1(_input: &str) -> anyhow::Result<usize> {
+  Ok(0)
 }
 
-fn solve2(input: &str) -> anyhow::Result<usize> {
-  Ok(input.split_whitespace().count())
-}
-
-fn parse_number(word: &str) -> anyhow::Result<i64> {
-  Ok(word.parse()?)
+fn solve2(_input: &str) -> anyhow::Result<usize> {
+  Ok(0)
 }
 
 #[cfg(test)]
@@ -42,11 +31,11 @@ mod tests {
 
   #[test]
   fn solves_example1() {
-    assert_eq!(solve1("1 2\n3\n").unwrap(), 6);
+    assert_eq!(solve1("").unwrap(), 0);
   }
 
   #[test]
   fn solves_example2() {
-    assert_eq!(solve2("1 2\n3\n").unwrap(), 3);
+    assert_eq!(solve2("").unwrap(), 0);
   }
 }

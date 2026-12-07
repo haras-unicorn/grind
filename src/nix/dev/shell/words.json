@@ -92,5 +92,6 @@
   "rfind",
   "shopt",
   "nullglob",
-  "atcoder"
+  "atcoder",
+  "subterm"
 ]
