@@ -1,5 +1,5 @@
 [package]
-name = "aoc-2026-day-5"
+name = "aoc-2026-day-04"
 version = "0.1.0"
 description.workspace = true
 repository.workspace = true
@@ -13,4 +13,3 @@ workspace = true
 
 [dependencies]
 anyhow.workspace = true
-regex = "1.12.2"

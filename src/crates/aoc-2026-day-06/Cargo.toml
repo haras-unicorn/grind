@@ -1,5 +1,5 @@
 [package]
-name = "aoc-2026-day-1"
+name = "aoc-2026-day-06"
 version = "0.1.0"
 description.workspace = true
 repository.workspace = true

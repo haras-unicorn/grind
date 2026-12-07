@@ -249,39 +249,46 @@ dependencies = [
 ]
 
 [[package]]
-name = "aoc-2026-day-1"
+name = "aoc-2026-day-01"
 version = "0.1.0"
 dependencies = [
  "anyhow",
 ]
 
 [[package]]
-name = "aoc-2026-day-2"
+name = "aoc-2026-day-02"
 version = "0.1.0"
 dependencies = [
  "anyhow",
 ]
 
 [[package]]
-name = "aoc-2026-day-3"
+name = "aoc-2026-day-03"
 version = "0.1.0"
 dependencies = [
  "anyhow",
 ]
 
 [[package]]
-name = "aoc-2026-day-4"
+name = "aoc-2026-day-04"
 version = "0.1.0"
 dependencies = [
  "anyhow",
 ]
 
 [[package]]
-name = "aoc-2026-day-5"
+name = "aoc-2026-day-05"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "regex",
+]
+
+[[package]]
+name = "aoc-2026-day-06"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
 ]
 
 [[package]]
