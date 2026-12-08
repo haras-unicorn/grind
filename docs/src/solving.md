@@ -26,19 +26,31 @@ to it in the `README.md` next to it.
 
 ## Online judges
 
-`dev judge` runs [`oj`](https://github.com/online-judge-tools/oj), which
-downloads the sample cases of a problem and runs a solution on them. Put the
-samples in the `test` directory of the problem, which git ignores, and run the
-solution through `dev run`:
+`dev judge` makes and tests the problems of online judges, with
+[`oj`](https://github.com/online-judge-tools/oj) doing the work. For now it
+knows [Library Checker](https://judge.yosupo.jp), which publishes all of its
+tests:
 
 ```console
-dev judge download --directory src/python/atcoder-abc-001-a/test <url>
-dev judge test --directory src/python/atcoder-abc-001-a/test --command "dev run python atcoder-abc-001-a"
+dev judge new rust library-checker aho-corasick
+dev judge test rust library-checker aho-corasick
 ```
 
-Downloading and testing need no login. `dev judge login <url>` and
-`dev judge submit` do, and `oj` keeps the session in its own directory in your
-home.
+`new` makes the problem `library-checker-aho-corasick` from the `judge` template
+of the language, writes the link to the problem in its `README.md`, and
+downloads all the tests of the problem into its `test` directory. Commit them
+like the inputs of Advent of Code, but look at their size first: a problem can
+have tens of megabytes of them.
+
+`test` builds the solution with optimizations, as a judge does, and runs it on
+every test, in as many jobs as there are cores. The overflow checks of Rust stay
+on. It does not stop at the first failure, because `oj` has no option for that.
+It also compares the output exactly, so a problem that accepts more than one
+answer can fail a test that a judge would accept.
+
+Anything else goes to `oj` as it is, like `dev judge download` for another
+judge. `dev judge login <url>` and `dev judge submit` need a login, and `oj`
+keeps the session in its own directory in your home.
 
 ## Running one problem
 
